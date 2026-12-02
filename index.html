@@ -2228,6 +2228,520 @@
           transform: scaleX(0);
         }
       }
+
+      /* ---------- 3D vessel (WebGL) ---------- */
+      .vessel-stage {
+        min-height: 440px;
+      }
+      .vessel3d {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        cursor: grab;
+        opacity: 0;
+        transition: opacity 1s var(--ease);
+      }
+      .vessel-stage.is3d .vessel3d {
+        opacity: 1;
+      }
+      .vessel-stage.is3d > svg.vessel {
+        display: none;
+      }
+      .vessel-stage.grabbing .vessel3d {
+        cursor: grabbing;
+      }
+      .vessel-hint {
+        position: absolute;
+        left: 50%;
+        bottom: 4px;
+        translate: -50% 0;
+        z-index: 2;
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.6s;
+      }
+      .vessel-stage.is3d .vessel-hint {
+        opacity: 0.55;
+      }
+      .vessel-stage.grabbing .vessel-hint {
+        opacity: 0;
+      }
+
+      /* ---------- MQTT connection chip ---------- */
+      .chip.mqtt {
+        --mc: var(--muted);
+        border-color: color-mix(in srgb, var(--mc) 35%, var(--border));
+        background:
+          linear-gradient(90deg, color-mix(in srgb, var(--mc) 12%, transparent), transparent 70%),
+          var(--card);
+        transition: border-color 0.4s, background 0.4s;
+      }
+      .chip.mqtt b {
+        color: var(--mc);
+        font-family: var(--sans);
+        font-weight: 600;
+      }
+      .chip.mqtt[data-s="ok"] { --mc: var(--ok); }
+      .chip.mqtt[data-s="idle"] { --mc: var(--warn); }
+      .chip.mqtt[data-s="down"] { --mc: var(--bad); }
+      .mq-dot {
+        position: relative;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--mc);
+        box-shadow: 0 0 10px var(--mc);
+      }
+      .mq-dot::after {
+        content: "";
+        position: absolute;
+        inset: -4px;
+        border-radius: 50%;
+        border: 1.5px solid var(--mc);
+        opacity: 0;
+        animation: mqPing 2s ease-out infinite;
+      }
+      .chip.mqtt[data-s="down"] .mq-dot::after { animation-duration: 0.9s; }
+      .chip.mqtt[data-s="wait"] .mq-dot::after { animation: none; }
+      @keyframes mqPing {
+        0% { opacity: 0.8; scale: 0.5; }
+        100% { opacity: 0; scale: 1.6; }
+      }
+
+      /* ============================================================
+   COHESION LAYER — one material language for every panel:
+   frosted glass + coloured light from inside, like the 3D vessel
+   ============================================================ */
+      /* every card: glass sheen on top + soft light of its own colour */
+      .card {
+        background:
+          radial-gradient(
+            120% 55% at 50% 0%,
+            color-mix(in srgb, var(--bc, #94a3b8) 9%, transparent),
+            transparent 70%
+          ),
+          linear-gradient(180deg, var(--card-hi), transparent 40%),
+          var(--card);
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.06) inset,
+          0 -1px 0 rgba(0, 0, 0, 0.35) inset,
+          0 30px 60px -30px rgba(0, 0, 0, 0.7),
+          0 0 0 1px rgba(2, 6, 23, 0.4);
+      }
+
+      /* gauges become glass instruments */
+      .gauge-wrap {
+        isolation: isolate;
+      }
+      .gauge {
+        position: relative;
+        z-index: 1;
+      }
+      .g-center {
+        z-index: 2;
+      }
+      .g-dial {
+        position: absolute;
+        left: 50%;
+        top: 56.9%;
+        width: 60%;
+        aspect-ratio: 1;
+        translate: -50% -50%;
+        border-radius: 50%;
+        z-index: 0;
+        background:
+          radial-gradient(circle at 50% 120%, color-mix(in srgb, var(--c) 30%, transparent), transparent 60%),
+          radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.2), rgba(2, 6, 23, 0.75) 100%);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.12),
+          inset 0 -14px 30px -12px color-mix(in srgb, var(--c) 45%, transparent),
+          inset 0 0 0 1px rgba(148, 163, 184, 0.12),
+          0 18px 40px -18px rgba(0, 0, 0, 0.9),
+          0 0 50px -18px color-mix(in srgb, var(--c) 60%, transparent);
+      }
+      .g-dial::after {
+        /* curved specular highlight on the glass */
+        content: "";
+        position: absolute;
+        inset: 5% 14% 52%;
+        border-radius: 50% 50% 45% 45% / 70% 70% 30% 30%;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent);
+      }
+      .g-val {
+        text-shadow: 0 0 24px color-mix(in srgb, var(--c) 45%, transparent);
+      }
+
+      /* sparkline: fade in from the left, live dot at the newest point */
+      .spark-w {
+        position: relative;
+        margin: 14px 22px 0;
+      }
+      .spark-w .spark {
+        width: 100%;
+        margin: 0;
+        -webkit-mask: linear-gradient(90deg, transparent, #000 18%);
+        mask: linear-gradient(90deg, transparent, #000 18%);
+      }
+      .spark-dot {
+        position: absolute;
+        right: -3px;
+        top: var(--sy, 50%);
+        width: 7px;
+        height: 7px;
+        margin-top: -3.5px;
+        border-radius: 50%;
+        background: var(--c);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 25%, transparent), 0 0 12px var(--c);
+        transition: top 0.6s var(--ease);
+      }
+
+      /* setpoint panel: inset glass, like the vessel's lid plate */
+      .control {
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 60%),
+          rgba(2, 6, 23, 0.5);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.04),
+          inset 0 10px 30px -20px rgba(0, 0, 0, 0.8);
+      }
+      .stats {
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+      }
+
+      /* vessel card: drop the flat 2D HUD sweep, use a stage light instead */
+      .vessel-stage.is3d .hud {
+        display: none;
+      }
+      .vessel-stage.is3d::before {
+        top: 46%;
+        width: 85%;
+        opacity: 0.16;
+      }
+      .vessel-stage.is3d::after {
+        /* soft spotlight from above onto the model */
+        content: "";
+        position: absolute;
+        inset: -10% 15% 30%;
+        background: radial-gradient(50% 60% at 50% 0%, rgba(226, 232, 240, 0.07), transparent 70%);
+        pointer-events: none;
+      }
+      .tag {
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 60%),
+          rgba(11, 17, 32, 0.78);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.06),
+          0 12px 30px -12px rgba(0, 0, 0, 0.8),
+          0 0 24px -10px var(--c);
+      }
+      /* legend follows the live model colours */
+      .vessel-card .legend span:nth-child(1) i {
+        background: var(--jac, var(--temp)) !important;
+        color: var(--jac, var(--temp));
+      }
+      .vessel-card .legend span:nth-child(2) i {
+        background: var(--liq, var(--ph)) !important;
+        color: var(--liq, var(--ph));
+      }
+      .vessel-card .legend span:nth-child(3) i {
+        color: var(--rpm);
+      }
+      .vessel-card .legend i {
+        transition: background 1s;
+      }
+
+      /* ============================================================
+   SET-TARGET PANEL — big readable numbers, live context
+   ============================================================ */
+      .control {
+        padding: 18px;
+        border-radius: 18px;
+        border-color: color-mix(in srgb, var(--c) 18%, var(--border));
+        background:
+          radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--c) 10%, transparent), transparent 70%),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 60%),
+          rgba(2, 6, 23, 0.55);
+      }
+      .control-h {
+        margin-bottom: 14px;
+      }
+      .control-h label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12.5px;
+        color: var(--fg-2);
+      }
+      .control-h label::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--c);
+        box-shadow: 0 0 8px var(--c);
+      }
+      .control-h small {
+        color: var(--muted);
+      }
+
+      /* stepper: large glowing value */
+      .stepper {
+        grid-template-columns: 56px 1fr 56px;
+        gap: 10px;
+      }
+      .step {
+        height: 64px;
+        border-radius: 16px;
+        color: var(--fg);
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 6px 16px -8px rgba(0, 0, 0, 0.8);
+      }
+      .step:hover {
+        color: var(--c);
+        background: color-mix(in srgb, var(--c) 14%, rgba(255, 255, 255, 0.03));
+      }
+      .step svg {
+        width: 22px;
+        height: 22px;
+      }
+      .num input {
+        height: 64px;
+        border-radius: 16px;
+        font-size: 34px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: var(--fg);
+        padding: 0 52px 0 16px;
+        border-color: color-mix(in srgb, var(--c) 30%, var(--border-strong));
+        background:
+          radial-gradient(80% 120% at 50% 120%, color-mix(in srgb, var(--c) 22%, transparent), transparent 70%),
+          rgba(2, 6, 23, 0.6);
+        text-shadow: 0 0 22px color-mix(in srgb, var(--c) 55%, transparent);
+        box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      }
+      .num em {
+        right: 16px;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--c);
+      }
+
+      /* now → new target readout */
+      .ctl-info {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr auto;
+        align-items: center;
+        gap: 10px;
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: rgba(148, 163, 184, 0.06);
+        border: 1px solid var(--border);
+      }
+      .ci {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .ci span {
+        font-size: 10.5px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .ci b {
+        font-family: var(--mono);
+        font-size: 17px;
+        font-weight: 600;
+        color: var(--fg);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .ci-t b {
+        color: var(--c);
+      }
+      .ci-arrow {
+        width: 18px;
+        height: 18px;
+        color: var(--dim);
+      }
+      .ci-d {
+        font-family: var(--mono);
+        font-size: 13px;
+        font-weight: 600;
+        padding: 4px 9px;
+        border-radius: 999px;
+        white-space: nowrap;
+        --dc: var(--ok);
+        color: var(--dc);
+        background: color-mix(in srgb, var(--dc) 14%, transparent);
+        border: 1px solid color-mix(in srgb, var(--dc) 35%, transparent);
+      }
+      .ci-d[data-dir="up"],
+      .ci-d[data-dir="down"] {
+        --dc: var(--warn);
+      }
+
+      /* slider: thicker track, ticks, tolerance band, live "now" marker, value bubble */
+      .range {
+        margin: 34px 0 6px;
+        --tw: 24px; /* thumb width */
+        --x: calc(var(--tw) / 2);
+        --w: calc(100% - var(--tw));
+      }
+      .range input {
+        position: relative;
+        z-index: 2;
+        height: 30px;
+      }
+      .range input::-webkit-slider-runnable-track {
+        height: 10px;
+        background: linear-gradient(
+          90deg,
+          color-mix(in srgb, var(--c) 55%, transparent) 0,
+          var(--c) var(--p, 50%),
+          rgba(148, 163, 184, 0.14) var(--p, 50%) 100%
+        );
+        box-shadow: none;
+      }
+      .range input::-moz-range-track {
+        height: 10px;
+      }
+      .range input::-moz-range-progress {
+        height: 10px;
+      }
+      .range input::-webkit-slider-thumb {
+        width: 24px;
+        height: 24px;
+        margin-top: -7px;
+        border-width: 5px;
+        box-shadow: none;
+        animation: none;
+      }
+      .range input::-moz-range-thumb {
+        box-shadow: none;
+      }
+      .range input:focus-visible::-webkit-slider-thumb {
+        box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--ring);
+      }
+      .rg-ticks {
+        position: absolute;
+        left: var(--x);
+        right: var(--x);
+        top: 26px;
+        height: 6px;
+        z-index: 1;
+        background: repeating-linear-gradient(
+          90deg,
+          rgba(148, 163, 184, 0.35) 0 1px,
+          transparent 1px 10%
+        );
+        border-right: 1px solid rgba(148, 163, 184, 0.35);
+        pointer-events: none;
+      }
+      .rg-band {
+        position: absolute;
+        top: 7px;
+        height: 16px;
+        left: calc(var(--x) + var(--w) * var(--b0, 0.45));
+        width: calc(var(--w) * (var(--b1, 0.55) - var(--b0, 0.45)));
+        min-width: 4px;
+        border-radius: 6px;
+        background: color-mix(in srgb, var(--c) 22%, transparent);
+        border: 1px dashed color-mix(in srgb, var(--c) 60%, transparent);
+        z-index: 1;
+        pointer-events: none;
+        transition: left 0.2s, width 0.2s;
+      }
+      .rg-now {
+        position: absolute;
+        top: 2px;
+        height: 26px;
+        width: 2px;
+        margin-left: -1px;
+        left: calc(var(--x) + var(--w) * var(--nf, 0.5));
+        background: var(--fg);
+        border-radius: 2px;
+        box-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
+        z-index: 3;
+        pointer-events: none;
+        transition: left 0.8s var(--ease);
+      }
+      .rg-now em {
+        position: absolute;
+        top: 28px;
+        left: 50%;
+        translate: -50% 0;
+        font-style: normal;
+        font-family: var(--mono);
+        font-size: 9.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--fg-2);
+      }
+      .rg-bub {
+        position: absolute;
+        bottom: calc(100% + 2px);
+        left: calc(var(--x) + var(--w) * var(--pf, 0.5));
+        translate: -50% 0;
+        padding: 2px 8px;
+        border-radius: 8px;
+        background: var(--c);
+        color: #0b1120;
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+        box-shadow: 0 6px 16px -6px var(--c);
+        pointer-events: none;
+        z-index: 3;
+      }
+      .rg-bub::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 100%;
+        translate: -50% -1px;
+        border: 5px solid transparent;
+        border-top-color: var(--c);
+      }
+      .range-l {
+        margin-top: 14px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      /* buttons */
+      .actions {
+        margin-top: 10px;
+      }
+      .btn-s,
+      .btn-p {
+        height: 50px;
+        border-radius: 14px;
+        font-size: 15px;
+      }
+      .btn-p:not(:disabled) {
+        background: linear-gradient(180deg, color-mix(in srgb, var(--c) 80%, #fff), var(--c));
+        font-family: var(--sans);
+      }
+      .btn-p:disabled {
+        opacity: 0.7;
+        color: var(--fg-2);
+        background: color-mix(in srgb, var(--c) 8%, rgba(148, 163, 184, 0.06));
+        border: 1px solid color-mix(in srgb, var(--c) 20%, transparent);
+      }
+      .btn-p:disabled svg {
+        color: var(--c);
+      }
     </style>
   </head>
   <body>
@@ -2238,6 +2752,10 @@
       <!-- ================= HEADER ================= -->
       <header class="top rise">
         <div class="meta">
+          <span class="chip mqtt" id="mqtt" data-s="wait" role="status" aria-live="polite" title="Checking MQTT broker…">
+            <span class="mq-dot" aria-hidden="true"></span>
+            <span class="k">MQTT</span><b id="mqttTxt">Checking…</b>
+          </span>
           <span class="chip hide-sm"
             ><span class="k">Run time</span><b id="runtime">00:00:00</b></span
           >
@@ -2873,6 +3391,7 @@
     </div>
 
     <div class="gauge-wrap">
+      <div class="g-dial" aria-hidden="true"></div>
       <svg class="gauge" viewBox="0 0 300 246" aria-hidden="true">
         <defs>
           <linearGradient id="x-${k}" x1="0" x2="1"><stop offset="0" stop-color="${COL[k]}" stop-opacity=".45"/><stop offset="1" stop-color="${COL[k]}"/></linearGradient>
@@ -2903,7 +3422,7 @@
       <div class="stat"><span>Max</span><b id="${k}-max">--</b></div>
     </div>
 
-    <svg class="spark" id="${k}-spark" viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="spark-w"><svg class="spark" id="${k}-spark" viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true"></svg><i class="spark-dot" aria-hidden="true"></i></div>
 
     <div class="control">
       <div class="control-h"><label for="${k}-in">Set target</label><small>step ${p.step}${unit(k)} · ±${p.tol} tol</small></div>
@@ -2912,12 +3431,24 @@
         <div class="num"><input id="${k}-in" type="number" inputmode="decimal" min="${p.min}" max="${p.max}" step="${p.step}" aria-describedby="${k}-err"><em>${p.unit}</em></div>
         <button class="step" data-act="inc" aria-label="Increase ${p.label} target"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
       </div>
-      <div class="range"><input type="range" id="${k}-rg" min="${p.min}" max="${p.max}" step="${p.step}" aria-label="${p.label} target slider"></div>
-      <div class="range-l"><span>${p.min}</span><span>${p.max}</span></div>
+      <div class="ctl-info" aria-live="off">
+        <div class="ci"><span>Now</span><b id="${k}-cnow">--</b></div>
+        <svg class="ci-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        <div class="ci ci-t"><span>New target</span><b id="${k}-ctgt">--</b></div>
+        <div class="ci-d" id="${k}-cd" data-dir="ok">--</div>
+      </div>
+      <div class="range" id="${k}-rw">
+        <i class="rg-ticks" aria-hidden="true"></i>
+        <i class="rg-band" aria-hidden="true" title="Tolerance band"></i>
+        <i class="rg-now" aria-hidden="true"><em>now</em></i>
+        <output class="rg-bub" id="${k}-bub" aria-hidden="true">--</output>
+        <input type="range" id="${k}-rg" min="${p.min}" max="${p.max}" step="${p.step}" aria-label="${p.label} target slider">
+      </div>
+      <div class="range-l"><span>${p.min}</span><span>${+((p.min + p.max) / 2).toFixed(p.dp)}</span><span>${p.max}</span></div>
       <div class="err" id="${k}-err"></div>
       <div class="actions">
         <button class="btn-s" data-act="reset" disabled>Reset</button>
-        <button class="btn-p" data-act="apply" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Apply setpoint</button>
+        <button class="btn-p" data-act="apply" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="ap-t">Apply setpoint</span></button>
       </div>
     </div>
   </article>`;
@@ -3001,6 +3532,26 @@
     <line x1="0" x2="300" y1="${y(s.target)}" y2="${y(s.target)}" stroke="${FG}" stroke-opacity=".35" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>
     <path d="${line} L300 44 L0 44Z" fill="url(#sg-${k})"/>
     <path d="${line}" fill="none" stroke="${c}" stroke-width="1.8" vector-effect="non-scaling-stroke"/>`;
+        $(`#${k}-spark`).parentElement.style.setProperty("--sy", (y(h[h.length - 1]) / 44) * 100 + "%");
+      }
+
+      // set-target panel: live "now → new target" readout + slider markers
+      function updateCtl(k) {
+        const s = state[k], p = P[k], u = unit(k);
+        const rw = document.getElementById(`${k}-rw`);
+        if (!rw) return;
+        const f = (v) => clamp((v - p.min) / (p.max - p.min), 0, 1).toFixed(4);
+        rw.style.setProperty("--pf", f(s.pending));
+        rw.style.setProperty("--nf", f(s.current));
+        rw.style.setProperty("--b0", f(s.pending - p.tol));
+        rw.style.setProperty("--b1", f(s.pending + p.tol));
+        $(`#${k}-bub`).textContent = fmt(k, s.pending);
+        $(`#${k}-cnow`).textContent = fmt(k, s.current) + u;
+        $(`#${k}-ctgt`).textContent = fmt(k, s.pending) + u;
+        const d = s.pending - s.current, cd = $(`#${k}-cd`);
+        cd.textContent = (d >= 0 ? "+" : "−") + fmt(k, Math.abs(d));
+        cd.dataset.dir = Math.abs(d) <= p.tol ? "ok" : d > 0 ? "up" : "down";
+        cd.title = Math.abs(d) <= p.tol ? "Within tolerance" : `${d > 0 ? "Raise" : "Lower"} by ${fmt(k, Math.abs(d))}${u}`;
       }
 
       function syncInputs(k) {
@@ -3016,11 +3567,16 @@
         );
         const dirty = s.pending !== s.target;
         const card = document.querySelector(`.param[data-key="${k}"]`);
+        card.querySelector(".ap-t").textContent = dirty
+          ? `Apply ${fmt(k, s.pending)}${unit(k)}`
+          : "Target active";
+        updateCtl(k);
         card.querySelector('[data-act="apply"]').disabled = !dirty;
         card.querySelector('[data-act="reset"]').disabled = !dirty;
       }
 
       function updateVessel() {
+        KEYS.forEach(updateCtl);
         $("#tagTemp").textContent = fmt("temp", state.temp.current) + " °C";
         $("#tagPh").textContent = fmt("ph", state.ph.current);
         $("#tagRpm").textContent = fmt("rpm", state.rpm.current) + " RPM";
@@ -3041,12 +3597,17 @@
         $("#liqTop").setAttribute("stop-color", `hsl(${hue} 75% 55%)`);
         $("#liqBot").setAttribute("stop-color", `hsl(${hue} 80% 28%)`);
         $(".vessel-stage").style.setProperty("--liq", `hsl(${hue} 75% 55%)`);
+        const vc = $(".vessel-card");
+        vc.style.setProperty("--liq", `hsl(${hue} 75% 55%)`);
+        vc.style.setProperty("--jac", `hsl(${220 - t * 200} 90% 60%)`);
         // overall
         const sts = KEYS.map(statusOf),
           o = $("#overall");
         const worst =
           sts.find((x) => x.s === "alarm") || sts.find((x) => x.s === "adjust");
         o.dataset.s = worst ? worst.s : "ok";
+        // live values for the 3D vessel (see the module script at the end)
+        window.__vessel = { rpm: state.rpm.current, hue, tempFrac: t, status: o.dataset.s };
         setHTML(
           o,
           worst
@@ -3424,6 +3985,29 @@
         requestAnimationFrame(frame);
       })();
 
+      // 3) MQTT connection status chip at the top
+      function loadMqtt() {
+        const chip = $("#mqtt"), txt = $("#mqttTxt");
+        const show = (s, label, title) => {
+          chip.dataset.s = s;
+          txt.textContent = label;
+          chip.title = title;
+        };
+        fetch("/api/mqtt")
+          .then((r) => r.json())
+          .then((m) => {
+            const age = m.seconds_since_message;
+            if (!m.connected) show("down", "Disconnected", `Not connected to ${m.broker}`);
+            else if (age === null || age > 10)
+              show("idle", "Connected · no data",
+                `Connected to ${m.broker}, but ${age === null ? "no sensor data received yet" : `no sensor data for ${Math.round(age)} s`}`);
+            else show("ok", "Connected", `Connected to ${m.broker} · last data ${age.toFixed(1)} s ago`);
+          })
+          .catch(() => show("down", "Server offline", "The dashboard server is not reachable"));
+      }
+      loadMqtt();
+      setInterval(loadMqtt, 2000);
+
       loadTargets(); // only once — no setInterval here
       loadStatus(); // run once right away
       setInterval(loadStatus, 1000); // then every 1 second
@@ -3639,6 +4223,683 @@
         }
         requestAnimationFrame(loop);
       })();
+    </script>
+
+    <!-- ================= 3D VESSEL (Three.js) =================
+         Replaces the flat SVG with an interactive WebGL model.
+         If WebGL or the CDN is unavailable, the SVG stays as a fallback. -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module">
+      import * as THREE from "three";
+      import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+      import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+      try {
+        init();
+      } catch (err) {
+        console.warn("3D vessel unavailable, keeping 2D:", err);
+      }
+
+      function init() {
+        const stage = document.querySelector(".vessel-stage");
+        if (!stage) return;
+        const still = matchMedia("(prefers-reduced-motion: reduce)");
+        const TAU = Math.PI * 2;
+        const rand = Math.random;
+        const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+        /* ---------- renderer / scene / camera ---------- */
+        const renderer = new THREE.WebGLRenderer({
+          antialias: true,
+          alpha: true,
+          powerPreference: "high-performance",
+        });
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+        renderer.setClearColor(0x000000, 0);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.05;
+        const canvas = renderer.domElement;
+        canvas.className = "vessel3d";
+        canvas.setAttribute("role", "img");
+        canvas.setAttribute("aria-label", "Interactive 3D bioreactor vessel. Drag to rotate.");
+        stage.insertBefore(canvas, stage.querySelector("svg.vessel"));
+        const hint = document.createElement("div");
+        hint.className = "vessel-hint";
+        hint.textContent = "Drag to rotate";
+        stage.appendChild(hint);
+
+        const scene = new THREE.Scene();
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+        scene.environmentIntensity = 0.85;
+
+        const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+        camera.position.set(0, 1.5, 9);
+        const controls = new OrbitControls(camera, canvas);
+        controls.target.set(0, 0, 0);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.06;
+        controls.enableZoom = false;
+        controls.enablePan = false;
+        controls.rotateSpeed = 0.7;
+        controls.minPolarAngle = 1.0;
+        controls.maxPolarAngle = 1.72;
+        controls.autoRotate = !still.matches;
+        controls.autoRotateSpeed = 0.6;
+        canvas.style.touchAction = "pan-y"; // keep vertical page scroll on touch
+        let idle;
+        controls.addEventListener("start", () => {
+          controls.autoRotate = false;
+          clearTimeout(idle);
+          stage.classList.add("grabbing");
+        });
+        controls.addEventListener("end", () => {
+          stage.classList.remove("grabbing");
+          idle = setTimeout(() => (controls.autoRotate = !still.matches), 4000);
+        });
+
+        /* ---------- lights ---------- */
+        scene.add(new THREE.HemisphereLight(0x9fb8ff, 0x0b1120, 0.6));
+        const key = new THREE.DirectionalLight(0xffffff, 2.2);
+        key.position.set(3, 5, 4);
+        scene.add(key);
+        const rim = new THREE.DirectionalLight(0x818cf8, 2.5);
+        rim.position.set(-4, 2, -5);
+        scene.add(rim);
+        const fill = new THREE.DirectionalLight(0x2dd4bf, 0.9);
+        fill.position.set(4, -1, -3);
+        scene.add(fill);
+        const inner = new THREE.PointLight(0x2dd4bf, 5, 3.2, 1.6);
+        inner.position.set(0, -0.4, 0);
+        scene.add(inner);
+
+        /* ---------- helpers ---------- */
+        function canvasTex(w, h, draw) {
+          const c = document.createElement("canvas");
+          c.width = w;
+          c.height = h;
+          draw(c.getContext("2d"), w, h);
+          const t = new THREE.CanvasTexture(c);
+          t.colorSpace = THREE.SRGBColorSpace;
+          return t;
+        }
+        const glowTex = canvasTex(128, 128, (g, w, h) => {
+          const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+          r.addColorStop(0, "rgba(255,255,255,1)");
+          r.addColorStop(0.22, "rgba(255,255,255,.45)");
+          r.addColorStop(1, "rgba(255,255,255,0)");
+          g.fillStyle = r;
+          g.fillRect(0, 0, w, h);
+        });
+        const shadowTex = canvasTex(128, 128, (g, w, h) => {
+          const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+          r.addColorStop(0, "rgba(0,0,0,.85)");
+          r.addColorStop(0.6, "rgba(0,0,0,.35)");
+          r.addColorStop(1, "rgba(0,0,0,0)");
+          g.fillStyle = r;
+          g.fillRect(0, 0, w, h);
+        });
+        function glow(color, size, opacity = 1) {
+          const s = new THREE.Sprite(
+            new THREE.SpriteMaterial({
+              map: glowTex,
+              color,
+              opacity,
+              transparent: true,
+              depthWrite: false,
+              blending: THREE.AdditiveBlending,
+            }),
+          );
+          s.scale.setScalar(size);
+          return s;
+        }
+        // Fresnel rim: bright at grazing angles, the classic "glass edge" look
+        function rimMat(color, power, strength) {
+          return new THREE.ShaderMaterial({
+            uniforms: {
+              uColor: { value: new THREE.Color(color) },
+              uPower: { value: power },
+              uStrength: { value: strength },
+            },
+            vertexShader: `varying vec3 vN; varying vec3 vV;
+              void main(){ vec4 mv = modelViewMatrix * vec4(position,1.);
+                vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz);
+                gl_Position = projectionMatrix * mv; }`,
+            fragmentShader: `uniform vec3 uColor; uniform float uPower; uniform float uStrength;
+              varying vec3 vN; varying vec3 vV;
+              void main(){ float f = pow(1. - abs(dot(normalize(vN), normalize(vV))), uPower);
+                gl_FragColor = vec4(uColor * f * uStrength, 1.); }`,
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+          });
+        }
+        // vessel cross-section: flat bottom with a rounded corner, straight wall
+        function profile(R, yb, yt, rc, n = 16) {
+          const p = [new THREE.Vector2(0.0001, yb)];
+          for (let i = 0; i <= n; i++) {
+            const a = -Math.PI / 2 + (i / n) * (Math.PI / 2);
+            p.push(new THREE.Vector2(R - rc + rc * Math.cos(a), yb + rc + rc * Math.sin(a)));
+          }
+          p.push(new THREE.Vector2(R, yt));
+          return p;
+        }
+        const mesh = (geo, mat, x = 0, y = 0, z = 0) => {
+          const m = new THREE.Mesh(geo, mat);
+          m.position.set(x, y, z);
+          return m;
+        };
+
+        /* ---------- materials ---------- */
+        const steel = new THREE.MeshStandardMaterial({ color: 0xd3dbe6, metalness: 1, roughness: 0.2 });
+        const darkSteel = new THREE.MeshStandardMaterial({ color: 0x4a5568, metalness: 0.9, roughness: 0.32 });
+        const paint = new THREE.MeshStandardMaterial({ color: 0x1a2235, metalness: 0.5, roughness: 0.4 });
+        const indigo = new THREE.MeshStandardMaterial({
+          color: 0x8b93ff,
+          metalness: 0.6,
+          roughness: 0.28,
+          emissive: 0x4046d8,
+          emissiveIntensity: 0.45,
+        });
+
+        const root = new THREE.Group();
+        scene.add(root);
+
+        /* ---------- dimensions ---------- */
+        const SEG = 96;
+        const R = 1, YB = -1.3, YT = 1.15, RC = 0.38;
+        const LR = 0.965, LYB = -1.265, YL = 0.32; // liquid radius, bottom, level
+
+        /* ---------- glass ---------- */
+        const glassGeo = new THREE.LatheGeometry(profile(R, YB, YT, RC), SEG);
+        const glass = new THREE.Mesh(
+          glassGeo,
+          new THREE.MeshPhysicalMaterial({
+            color: 0xe3f2ff,
+            roughness: 0.03,
+            metalness: 0,
+            transparent: true,
+            opacity: 0.14,
+            clearcoat: 1,
+            clearcoatRoughness: 0.02,
+            envMapIntensity: 1.8,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+          }),
+        );
+        glass.renderOrder = 4;
+        const glassRim = new THREE.Mesh(glassGeo, rimMat(0xcfe9ff, 2.6, 0.95));
+        glassRim.renderOrder = 5;
+        root.add(glass, glassRim);
+        // vertical specular streak on the glass
+        const streak = mesh(
+          new THREE.CylinderGeometry(1.004, 1.004, 1.7, 48, 1, true, 0.35, 0.16),
+          new THREE.MeshBasicMaterial({
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0.08,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+            side: THREE.DoubleSide,
+          }),
+          0, 0.1, 0,
+        );
+        streak.renderOrder = 6;
+        root.add(streak);
+
+        /* ---------- broth ---------- */
+        const liqGeo = new THREE.LatheGeometry(profile(LR, LYB, YL, RC - 0.035), SEG);
+        const liqMat = new THREE.MeshPhysicalMaterial({
+          color: 0x2dd4bf,
+          emissive: 0x0e7490,
+          emissiveIntensity: 0.55,
+          roughness: 0.18,
+          transparent: true,
+          opacity: 0.6,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+          envMapIntensity: 0.6,
+        });
+        const liquid = new THREE.Mesh(liqGeo, liqMat);
+        liquid.renderOrder = 1;
+        const liqRimMat = rimMat(0x2dd4bf, 1.7, 1.1);
+        const liqRim = new THREE.Mesh(liqGeo, liqRimMat);
+        liqRim.renderOrder = 2;
+        root.add(liquid, liqRim);
+        // remember the top ring of the broth wall so it can follow the surface
+        const liqPos = liqGeo.attributes.position;
+        const liqTop = [];
+        for (let i = 0; i < liqPos.count; i++)
+          if (Math.abs(liqPos.getY(i) - YL) < 1e-4) liqTop.push(i);
+
+        // free surface: polar grid that gets a vortex + waves every frame
+        const RINGS = 30;
+        const sPos = [], sIdx = [];
+        for (let r = 0; r <= RINGS; r++) {
+          const rr = (r / RINGS) * LR;
+          for (let s = 0; s <= SEG; s++) {
+            const a = (s / SEG) * TAU;
+            sPos.push(Math.sin(a) * rr, YL, Math.cos(a) * rr);
+          }
+        }
+        for (let r = 0; r < RINGS; r++)
+          for (let s = 0; s < SEG; s++) {
+            const a = r * (SEG + 1) + s, b = a + SEG + 1;
+            sIdx.push(a, b, a + 1, b, b + 1, a + 1);
+          }
+        const surfGeo = new THREE.BufferGeometry();
+        surfGeo.setAttribute("position", new THREE.Float32BufferAttribute(sPos, 3));
+        surfGeo.setIndex(sIdx);
+        const surfMat = new THREE.MeshPhysicalMaterial({
+          color: 0x99f6e4,
+          emissive: 0x2dd4bf,
+          emissiveIntensity: 0.35,
+          roughness: 0.04,
+          clearcoat: 1,
+          transparent: true,
+          opacity: 0.72,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+          envMapIntensity: 1.4,
+        });
+        const surface = new THREE.Mesh(surfGeo, surfMat);
+        surface.renderOrder = 3;
+        root.add(surface);
+        const sAttr = surfGeo.attributes.position;
+
+        function surfH(x, z, t, k) {
+          const q = Math.hypot(x, z) / LR, a = Math.atan2(x, z);
+          const vortex = k * 0.42 * (q * q - 0.5); // dips in the middle, climbs the wall
+          const wave =
+            0.02 * Math.sin(a * 3 - t * 2.3 + q * 5) * q +
+            0.012 * Math.sin(q * 15 - t * 3.2) +
+            0.008 * Math.sin(a * 7 + t * 1.7) * q;
+          return vortex + wave * (0.45 + k * 1.3);
+        }
+
+        /* ---------- headplate, motor ---------- */
+        root.add(mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.12, SEG), steel, 0, 1.21, 0));
+        const flange = mesh(new THREE.TorusGeometry(1.065, 0.035, 16, SEG), steel, 0, 1.14, 0);
+        flange.rotation.x = Math.PI / 2;
+        root.add(flange);
+        const boltGeo = new THREE.CylinderGeometry(0.028, 0.028, 0.05, 12);
+        for (let i = 0; i < 16; i++) {
+          const a = (i / 16) * TAU;
+          root.add(mesh(boltGeo, darkSteel, Math.cos(a) * 1.02, 1.29, Math.sin(a) * 1.02));
+        }
+        [[0.62, -0.45, 0.07, 0.16], [-0.3, -0.7, 0.05, 0.22], [0.15, 0.75, 0.06, 0.12]].forEach(
+          ([x, z, r, h]) => root.add(mesh(new THREE.CylinderGeometry(r, r, h, 20), darkSteel, x, 1.27 + h / 2, z)),
+        );
+        root.add(mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.16, 24), darkSteel, 0, 1.35, 0));
+        root.add(mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.46, 48), paint, 0, 1.66, 0));
+        for (let i = 0; i < 6; i++) {
+          const fin = mesh(new THREE.TorusGeometry(0.252, 0.012, 8, 48), darkSteel, 0, 1.5 + i * 0.06, 0);
+          fin.rotation.x = Math.PI / 2;
+          root.add(fin);
+        }
+        root.add(mesh(new THREE.CylinderGeometry(0.21, 0.25, 0.06, 48), steel, 0, 1.92, 0));
+        const motorRing = mesh(
+          new THREE.TorusGeometry(0.256, 0.01, 8, 64),
+          new THREE.MeshBasicMaterial({ color: 0x818cf8 }),
+          0, 1.86, 0,
+        );
+        motorRing.rotation.x = Math.PI / 2;
+        root.add(motorRing);
+        const ledMat = new THREE.MeshBasicMaterial({ color: 0x22c55e });
+        const led = mesh(new THREE.SphereGeometry(0.026, 16, 12), ledMat, 0.18, 1.72, 0.18);
+        const ledGlow = glow(0x22c55e, 0.32, 0.9);
+        ledGlow.position.copy(led.position);
+        root.add(led, ledGlow);
+
+        /* ---------- rotor: shaft + two Rushton turbines ---------- */
+        const rotor = new THREE.Group();
+        root.add(rotor);
+        rotor.add(mesh(new THREE.CylinderGeometry(0.028, 0.028, 2.5, 16), steel, 0, 0.3, 0));
+        const blurMat = new THREE.MeshBasicMaterial({
+          color: 0x818cf8,
+          transparent: true,
+          opacity: 0,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          side: THREE.DoubleSide,
+        });
+        function rushton(r, y) {
+          const g = new THREE.Group();
+          g.position.y = y;
+          g.add(mesh(new THREE.CylinderGeometry(r * 0.72, r * 0.72, 0.02, 48), steel));
+          g.add(mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.13, 24), steel));
+          const bladeGeo = new THREE.BoxGeometry(r * 0.5, r * 0.45, 0.018);
+          for (let i = 0; i < 6; i++) {
+            const a = (i / 6) * TAU;
+            const b = mesh(bladeGeo, indigo, Math.cos(a) * r * 0.78, 0, Math.sin(a) * r * 0.78);
+            b.rotation.y = -a;
+            g.add(b);
+          }
+          // motion-blur band that fades in with speed
+          const blur = mesh(new THREE.CylinderGeometry(r * 1.03, r * 1.03, r * 0.45, 48, 1, true), blurMat);
+          blur.renderOrder = 2;
+          g.add(blur);
+          return g;
+        }
+        rotor.add(rushton(0.36, -0.12), rushton(0.36, -0.8));
+
+        /* ---------- baffles, probes, sparger ---------- */
+        const baffleGeo = new THREE.BoxGeometry(0.1, 2.0, 0.018);
+        for (let i = 0; i < 4; i++) {
+          const a = (i / 4) * TAU + Math.PI / 4;
+          const b = mesh(baffleGeo, darkSteel, Math.cos(a) * 0.86, -0.05, Math.sin(a) * 0.86);
+          b.rotation.y = -a;
+          root.add(b);
+        }
+        function probe(x, z, yEnd, color) {
+          const len = 1.3 - yEnd;
+          root.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, len, 16), darkSteel, x, yEnd + len / 2, z));
+          root.add(mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.16, 20), steel, x, 1.35, z));
+          root.add(mesh(new THREE.SphereGeometry(0.048, 20, 14), new THREE.MeshBasicMaterial({ color }), x, yEnd, z));
+          const g = glow(color, 0.5, 0.85);
+          g.position.set(x, yEnd, z);
+          root.add(g);
+        }
+        probe(-0.58, 0.28, -0.5, 0xfb923c); // temperature
+        probe(0.52, 0.36, -0.68, 0x2dd4bf); // pH
+        const sparger = mesh(new THREE.TorusGeometry(0.34, 0.022, 12, 64), steel, 0, -1.1, 0);
+        sparger.rotation.x = Math.PI / 2;
+        root.add(sparger);
+        const feedH = mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.36, 12), steel, -0.52, -1.1, 0);
+        feedH.rotation.z = Math.PI / 2;
+        root.add(feedH);
+        root.add(mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.4, 12), steel, -0.7, 0.1, 0));
+
+        /* ---------- temperature jacket: glowing helical coil ---------- */
+        class Helix extends THREE.Curve {
+          getPoint(t, v = new THREE.Vector3()) {
+            const a = t * 6 * TAU;
+            return v.set(Math.cos(a) * 1.07, -0.88 + t * 1.88, Math.sin(a) * 1.07);
+          }
+        }
+        const stripe = canvasTex(64, 4, (g, w, h) => {
+          const lg = g.createLinearGradient(0, 0, w, 0);
+          lg.addColorStop(0, "#000");
+          lg.addColorStop(0.7, "#fff");
+          lg.addColorStop(1, "#000");
+          g.fillStyle = lg;
+          g.fillRect(0, 0, w, h);
+        });
+        stripe.wrapS = THREE.RepeatWrapping;
+        stripe.repeat.set(36, 1);
+        const helix = new Helix();
+        const jacketMat = new THREE.MeshStandardMaterial({
+          color: 0x1c2533,
+          metalness: 0.7,
+          roughness: 0.3,
+          emissive: 0xfb923c,
+          emissiveMap: stripe,
+          emissiveIntensity: 1.1,
+        });
+        root.add(new THREE.Mesh(new THREE.TubeGeometry(helix, 1000, 0.022, 10), jacketMat));
+        const haloMat = new THREE.MeshBasicMaterial({
+          color: 0xfb923c,
+          transparent: true,
+          opacity: 0.05,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        });
+        const halo = new THREE.Mesh(new THREE.TubeGeometry(helix, 600, 0.06, 8), haloMat);
+        halo.renderOrder = 6;
+        root.add(halo);
+
+        /* ---------- stand + base ---------- */
+        const FLOOR = -1.84;
+        const ringSup = mesh(new THREE.TorusGeometry(1.06, 0.03, 12, SEG), darkSteel, 0, -0.95, 0);
+        ringSup.rotation.x = Math.PI / 2;
+        root.add(ringSup);
+        for (let i = 0; i < 3; i++) {
+          const a = (i / 3) * TAU + Math.PI / 6;
+          const x = Math.cos(a) * 1.06, z = Math.sin(a) * 1.06;
+          root.add(mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.86, 12), steel, x, -1.38, z));
+          root.add(mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.04, 20), darkSteel, x, FLOOR + 0.08, z));
+        }
+        root.add(mesh(new THREE.CylinderGeometry(1.36, 1.42, 0.07, SEG), paint, 0, FLOOR + 0.025, 0));
+        const baseRing = mesh(
+          new THREE.TorusGeometry(1.4, 0.008, 8, 128),
+          new THREE.MeshBasicMaterial({ color: 0x2dd4bf }),
+          0, FLOOR + 0.06, 0,
+        );
+        baseRing.rotation.x = Math.PI / 2;
+        root.add(baseRing);
+
+        const shadow = mesh(
+          new THREE.PlaneGeometry(3.6, 3.6),
+          new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }),
+          0, FLOOR - 0.012, 0,
+        );
+        shadow.rotation.x = -Math.PI / 2;
+        root.add(shadow);
+        const floorGlowMat = new THREE.MeshBasicMaterial({
+          map: glowTex,
+          color: 0x2dd4bf,
+          transparent: true,
+          opacity: 0.35,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        });
+        const floorGlow = mesh(new THREE.PlaneGeometry(5, 5), floorGlowMat, 0, FLOOR - 0.01, 0);
+        floorGlow.rotation.x = -Math.PI / 2;
+        root.add(floorGlow);
+
+        // dashed HUD rings on the floor (angle-based dashes, scroll over time)
+        const dashRings = [];
+        function dashRing(r0, r1, count, speed, color, opacity) {
+          const m = new THREE.ShaderMaterial({
+            uniforms: {
+              uT: { value: 0 },
+              uC: { value: new THREE.Color(color) },
+              uO: { value: opacity },
+              uN: { value: count },
+              uS: { value: speed },
+            },
+            vertexShader: `varying vec2 vP; void main(){ vP = position.xy;
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
+            fragmentShader: `uniform float uT, uO, uN, uS; uniform vec3 uC; varying vec2 vP;
+              void main(){ float a = atan(vP.y, vP.x) / 6.2831853;
+                float d = step(.45, fract(a * uN + uT * uS));
+                gl_FragColor = vec4(uC * d * uO, 1.); }`,
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+            side: THREE.DoubleSide,
+          });
+          const ring = mesh(new THREE.RingGeometry(r0, r1, 160), m, 0, FLOOR - 0.005, 0);
+          ring.rotation.x = -Math.PI / 2;
+          root.add(ring);
+          dashRings.push(m);
+        }
+        dashRing(1.62, 1.65, 60, 0.15, 0x2dd4bf, 0.75);
+        dashRing(1.8, 1.815, 12, -0.06, 0x818cf8, 0.8);
+        dashRing(1.95, 1.958, 140, 0.03, 0x94a3b8, 0.35);
+
+        /* ---------- bubbles (instanced) ---------- */
+        const NB = 170;
+        const bubbles = new THREE.InstancedMesh(
+          new THREE.SphereGeometry(1, 12, 8),
+          new THREE.MeshPhysicalMaterial({
+            color: 0xffffff,
+            emissive: 0xcffafe,
+            emissiveIntensity: 0.4,
+            roughness: 0,
+            clearcoat: 1,
+            transparent: true,
+            opacity: 0.55,
+            depthWrite: false,
+          }),
+          NB,
+        );
+        bubbles.renderOrder = 2;
+        bubbles.frustumCulled = false;
+        root.add(bubbles);
+        const bub = [];
+        const resetBubble = (b, anywhere) => {
+          b.a = rand() * TAU;
+          b.r = 0.34 + (rand() - 0.5) * 0.05;
+          b.y = anywhere ? -1.1 + rand() * (YL + 1.1) : -1.1;
+          b.v = 0.25 + rand() * 0.35;
+          b.s = 0.009 + rand() * rand() * 0.03;
+          b.w = rand() * TAU;
+          return b;
+        };
+        for (let i = 0; i < NB; i++) bub.push(resetBubble({}, true));
+        const dummy = new THREE.Object3D();
+
+        /* ---------- suspended cells (points) ---------- */
+        const NC = 320;
+        const cPos = new Float32Array(NC * 3);
+        const cells = [];
+        for (let i = 0; i < NC; i++)
+          cells.push({
+            r: 0.12 + Math.sqrt(rand()) * 0.76,
+            a: rand() * TAU,
+            y: -1.0 + rand() * (YL + 0.9),
+            v: (rand() - 0.5) * 0.12,
+            w: 0.5 + rand() * 0.8,
+          });
+        const cGeo = new THREE.BufferGeometry();
+        cGeo.setAttribute("position", new THREE.BufferAttribute(cPos, 3));
+        const cellMat = new THREE.PointsMaterial({
+          size: 0.045,
+          map: glowTex,
+          color: 0x99f6e4,
+          transparent: true,
+          opacity: 0.85,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        });
+        const cellPts = new THREE.Points(cGeo, cellMat);
+        cellPts.renderOrder = 2;
+        cellPts.frustumCulled = false;
+        root.add(cellPts);
+
+        /* ---------- sizing ---------- */
+        function resize() {
+          const w = stage.clientWidth, h = stage.clientHeight;
+          if (!w || !h) return;
+          renderer.setSize(w, h, false);
+          camera.aspect = w / h;
+          const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+          const dist = Math.max(4.6 / 2 / tan, 3.9 / 2 / (tan * camera.aspect)) + 1.4;
+          const dir = camera.position.clone().sub(controls.target).normalize();
+          camera.position.copy(controls.target).addScaledVector(dir, dist);
+          camera.updateProjectionMatrix();
+        }
+        new ResizeObserver(resize).observe(stage);
+        resize();
+
+        let onScreen = true;
+        new IntersectionObserver(([e]) => (onScreen = e.isIntersecting)).observe(stage);
+
+        /* ---------- live state → visuals ---------- */
+        const cLiq = new THREE.Color(0x2dd4bf), tLiq = new THREE.Color();
+        const cJac = new THREE.Color(0xfb923c), tJac = new THREE.Color();
+        const tmp = new THREE.Color();
+        const LED = { ok: 0x22c55e, adjust: 0xf59e0b, alarm: 0xef4444 };
+        let rpmS = 0, t = 0, first = true;
+        const clock = new THREE.Clock();
+
+        renderer.setAnimationLoop(() => {
+          const dt = Math.min(clock.getDelta(), 0.05);
+          if (!onScreen || document.hidden) return;
+          const motion = still.matches ? 0 : 1;
+          const d = window.__vessel || {};
+          const rpm = Number.isFinite(d.rpm) ? Math.max(0, d.rpm) : 0;
+          rpmS += (rpm - rpmS) * (1 - Math.exp(-dt * 3));
+          const k = clamp(rpmS / 600, 0, 1);
+          t += dt * motion;
+          const ease = 1 - Math.exp(-dt * 2.5);
+
+          // broth colour follows pH (same mapping as the 2D view)
+          tLiq.setHSL((Number.isFinite(d.hue) ? d.hue : 170) / 360, 0.75, 0.55);
+          cLiq.lerp(tLiq, ease);
+          liqMat.color.copy(cLiq);
+          liqMat.emissive.copy(cLiq).multiplyScalar(0.5);
+          surfMat.color.copy(cLiq).lerp(tmp.set(0xffffff), 0.45);
+          surfMat.emissive.copy(cLiq).multiplyScalar(0.5);
+          liqRimMat.uniforms.uColor.value.copy(cLiq);
+          inner.color.copy(cLiq);
+          floorGlowMat.color.copy(cLiq);
+          cellMat.color.copy(cLiq).lerp(tmp.set(0xffffff), 0.5);
+
+          // jacket colour follows temperature (blue → orange → red)
+          const tf = Number.isFinite(d.tempFrac) ? d.tempFrac : 0.6;
+          tJac.setHSL((220 - tf * 200) / 360, 0.9, 0.6);
+          cJac.lerp(tJac, ease);
+          jacketMat.emissive.copy(cJac);
+          haloMat.color.copy(cJac);
+          stripe.offset.x -= dt * 0.5 * motion;
+
+          // status LED
+          ledMat.color.setHex(LED[d.status] || LED.ok);
+          ledGlow.material.color.copy(ledMat.color);
+          ledGlow.material.opacity = 0.55 + 0.4 * Math.sin(t * (d.status === "alarm" ? 9 : 3));
+
+          // impellers at true speed
+          rotor.rotation.y -= (rpmS / 60) * TAU * dt * motion;
+          blurMat.opacity = 0.22 * k;
+
+          // free surface + matching top edge of the broth wall
+          for (let i = 0; i < sAttr.count; i++)
+            sAttr.setY(i, YL + surfH(sAttr.getX(i), sAttr.getZ(i), t, k));
+          sAttr.needsUpdate = true;
+          surfGeo.computeVertexNormals();
+          for (const i of liqTop) liqPos.setY(i, YL + surfH(liqPos.getX(i), liqPos.getZ(i), t, k));
+          liqPos.needsUpdate = true;
+
+          // bubbles rise faster and swirl harder with agitation
+          for (let i = 0; i < NB; i++) {
+            const b = bub[i];
+            if (motion) {
+              b.y += b.v * (0.55 + k * 1.6) * dt;
+              b.a -= dt * (0.3 + k * 4.5) * (0.6 + 0.4 * (1 - (b.y + 1.1) / 1.5));
+              b.r = Math.min(0.86, b.r + dt * 0.18 * (0.2 + k));
+            }
+            const x = Math.cos(b.a) * b.r + Math.sin(t * 3 + b.w) * 0.012;
+            const z = Math.sin(b.a) * b.r;
+            if (b.y > YL + surfH(x, z, t, k) - 0.015) resetBubble(b, false);
+            dummy.position.set(x, b.y, z);
+            dummy.scale.setScalar(b.s * (1 + (b.y + 1.1) * 0.2));
+            dummy.updateMatrix();
+            bubbles.setMatrixAt(i, dummy.matrix);
+          }
+          bubbles.instanceMatrix.needsUpdate = true;
+
+          // cells drift in the flow
+          for (let i = 0; i < NC; i++) {
+            const c = cells[i];
+            c.a -= dt * c.w * (0.15 + k * 2.6) * (1.2 - c.r * 0.6) * motion;
+            c.y += c.v * (0.3 + k) * dt * motion;
+            if (c.y > YL - 0.06 || c.y < -1.0) c.v = -c.v;
+            cPos[i * 3] = Math.cos(c.a) * c.r;
+            cPos[i * 3 + 1] = c.y;
+            cPos[i * 3 + 2] = Math.sin(c.a) * c.r;
+          }
+          cGeo.attributes.position.needsUpdate = true;
+
+          for (const m of dashRings) m.uniforms.uT.value = t;
+          root.position.y = Math.sin(t * 0.8) * 0.025; // gentle float
+
+          controls.update(dt);
+          renderer.render(scene, camera);
+          if (first) {
+            first = false;
+            stage.classList.add("is3d");
+          }
+        });
+      }
     </script>
   </body>
 </html>

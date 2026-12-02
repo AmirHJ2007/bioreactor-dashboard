@@ -1,17 +1,27 @@
 from flask import Flask , send_from_directory, jsonify , request
 import os
 import json
+import time
 import paho.mqtt.client as mqtt
 broker_add = "engf0001.cs.ucl.ac.uk"
 port = 1883
 recieve_topic = "group34/sensors/#"
 
+# MQTT connection status, shown at the top of the dashboard
+mqtt_state = {"connected": False, "last_message": None}
+
 def on_connect ( client, user_data , flags, reason_code, peroperties):
     print("connected:", end = " ")
     print (reason_code)
+    mqtt_state["connected"] = not reason_code.is_failure
     client.subscribe(recieve_topic)
 
+def on_disconnect(client, user_data, flags, reason_code, properties):
+    print("disconnected:", reason_code)
+    mqtt_state["connected"] = False
+
 def on_message(client, userdata, msg):
+    mqtt_state["last_message"] = time.time()
     sensor_val = msg.payload.decode()
     try:
         sensor_val = float(sensor_val)
@@ -25,6 +35,7 @@ def on_message(client, userdata, msg):
 mqtt_client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="group34-dashboard")
 mqtt_client.on_connect = on_connect 
 mqtt_client.on_message = on_message
+mqtt_client.on_disconnect = on_disconnect
 
 
 data = {
@@ -59,6 +70,15 @@ def show_data():
     
 
     return jsonify(data) 
+
+@app.route("/api/mqtt")
+def show_mqtt():
+    last = mqtt_state["last_message"]
+    return jsonify(
+        connected = mqtt_state["connected"],
+        broker = broker_add,
+        seconds_since_message = None if last is None else round(time.time() - last, 1),
+    )
 
 @app.route("/api/setpoint", methods=["POST"])
 def change_target():
