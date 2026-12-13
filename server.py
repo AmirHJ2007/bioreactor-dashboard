@@ -5,32 +5,59 @@ import time
 import paho.mqtt.client as mqtt
 broker_add = "engf0001.cs.ucl.ac.uk"
 port = 1883
-recieve_topic = "group34/sensors/#"
+recieve_topic = "group34/telemetry/summary"
+alarm_topic = "group34/alarms"
 
 # MQTT connection status, shown at the top of the dashboard
 mqtt_state = {"connected": False, "last_message": None}
-
+alarm_state = {"temp": False, "ph": False, "rpm": False, "message": "", "last_time": None}
 def on_connect ( client, user_data , flags, reason_code, peroperties):
     print("connected:", end = " ")
     print (reason_code)
     mqtt_state["connected"] = not reason_code.is_failure
     client.subscribe(recieve_topic)
+    client.subscribe(alarm_topic)
 
 def on_disconnect(client, user_data, flags, reason_code, properties):
     print("disconnected:", reason_code)
     mqtt_state["connected"] = False
 
 def on_message(client, userdata, msg):
-    mqtt_state["last_message"] = time.time()
-    sensor_val = msg.payload.decode()
-    try:
-        sensor_val = float(sensor_val)
-    except ValueError:
-        return 
-    key = msg.topic.split("/")[-1]
-    if key in data:
-        data[key]["current"] = sensor_val
-    print(msg.topic, sensor_val)
+    if msg.topic == recieve_topic:
+        try:
+            summary = json.loads(msg.payload)
+            temp = summary["temperature_C"]["mean"]
+            ph = summary["pH"]["mean"]
+            rpm = summary["rpm"]["mean"]
+            heater_pwm = summary["actuators_avg"]["heater_pwm"]
+            motor_pwm = summary["actuators_avg"]["motor_pwm"]
+            acid_pwm = summary["actuators_avg"]["acid_pwm"]
+            base_pwm = summary["actuators_avg"]["base_pwm"]
+            data["temp"]["current"]	= temp
+            data["ph"]["current"] = ph
+            data["rpm"]["current"] = rpm
+            data["temp"]["pwm"] = heater_pwm
+            data["rpm"]["pwm"] = motor_pwm
+            data["ph"]["acid"] = acid_pwm
+            data["ph"]["base"] = base_pwm
+            mqtt_state["last_message"] = time.time()   # only real sensor data counts as "data"
+
+            print(msg.topic,temp, ph, rpm)
+        except (ValueError, KeyError, TypeError):
+            return 
+    elif msg.topic == alarm_topic:
+        try:
+            alarm = json.loads(msg.payload)
+            alarm_state["temp"] = alarm["temp"]
+            alarm_state["ph"] = alarm["ph"]
+            alarm_state["rpm"] = alarm["rpm"]
+            alarm_state["message"] = alarm["message"]
+            alarm_state["last_time"] = time.time()
+            print(msg.topic,alarm)
+        except (ValueError, KeyError, TypeError):
+            return
+    return 
+
 
 mqtt_client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="group34-dashboard")
 mqtt_client.on_connect = on_connect 
@@ -40,16 +67,16 @@ mqtt_client.on_disconnect = on_disconnect
 
 data = {
     "temp" : {
-        "current": 36.6,
-        "target": 37.0
+        "current": None,
+        "target": 30.0
     },
     "ph" : {
-        "current": 7.08,
-        "target": 7.20
+        "current": None,
+        "target": 5.0
     },
     "rpm": {
-        "current": 236,
-        "target": 250
+        "current": None,
+        "target": 300
     }
 }
 
@@ -79,7 +106,16 @@ def show_mqtt():
         broker = broker_add,
         seconds_since_message = None if last is None else round(time.time() - last, 1),
     )
-
+@app.route("/api/alarm")
+def show_alarm():
+    last = alarm_state["last_time"]
+    return jsonify(
+        temp = alarm_state["temp"],
+        ph = alarm_state["ph"],
+        rpm = alarm_state["rpm"],
+        message = alarm_state["message"],
+        seconds_since_alarm = None if last is None else round(time.time() - last, 1),
+    )
 @app.route("/api/setpoint", methods=["POST"])
 def change_target():
     change = request.get_json()

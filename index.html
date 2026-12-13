@@ -438,6 +438,15 @@
       .g-dev .up {
         color: var(--fg-2);
       }
+      .g-oor {
+        margin-top: 4px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #fbbf24;
+      }
+      .g-oor[hidden] {
+        display: none;
+      }
       .g-scale {
         display: flex;
         justify-content: space-between;
@@ -476,6 +485,52 @@
       }
       .stat b.t {
         color: var(--c);
+      }
+
+      /* actuator power bars */
+      .acts {
+        margin: 12px 22px 0;
+        display: grid;
+        gap: 8px;
+      }
+      .act-h {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 11px;
+        color: var(--muted);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .act-h b {
+        font-family: var(--mono);
+        font-weight: 500;
+        font-size: 13px;
+        color: var(--fg);
+        letter-spacing: 0;
+        font-variant-numeric: tabular-nums;
+      }
+      .act-h small {
+        margin-left: 6px;
+        font-size: 10px;
+        color: var(--muted);
+        text-transform: none;
+        letter-spacing: 0;
+      }
+      .act-bar {
+        height: 6px;
+        margin-top: 4px;
+        border-radius: 999px;
+        background: var(--border);
+        overflow: hidden;
+      }
+      .act-bar i {
+        display: block;
+        height: 100%;
+        width: 0;
+        border-radius: inherit;
+        background: var(--c);
+        transition: width 0.6s ease;
       }
 
       .spark {
@@ -2742,6 +2797,123 @@
       .btn-p:disabled svg {
         color: var(--c);
       }
+
+      /* ============================================================
+   ANALYSIS ALARMS (/api/alarm) — banner, card badge, alarm log
+   ============================================================ */
+      .alarm-banner {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        padding: 10px 18px;
+        margin-bottom: 18px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background: var(--card);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        transition: color 0.3s, background 0.3s, border-color 0.3s;
+      }
+      .alarm-banner .ab-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        flex: none;
+        background: currentColor;
+      }
+      .alarm-banner[data-s="ok"] {
+        color: var(--ok);
+        background: rgba(34, 197, 94, 0.1);
+        border-color: rgba(34, 197, 94, 0.3);
+      }
+      .alarm-banner[data-s="alarm"] {
+        color: #fecaca;
+        background: rgba(239, 68, 68, 0.18);
+        border-color: rgba(239, 68, 68, 0.55);
+        box-shadow: 0 0 40px -12px rgba(239, 68, 68, 0.7);
+      }
+      .alarm-banner[data-s="alarm"] .ab-dot {
+        background: var(--bad);
+        animation: abPulse 1.2s ease-out infinite;
+      }
+      .alarm-banner[data-s="nodata"] {
+        color: #cbd5e1;
+        background: rgba(100, 116, 139, 0.28);
+        border-color: rgba(148, 163, 184, 0.45);
+      }
+      .param[data-state="nodata"] {
+        filter: grayscale(1);
+        opacity: 0.6;
+      }
+      .status[data-s="nodata"] {
+        color: var(--muted);
+        background: rgba(148, 163, 184, 0.12);
+        border-color: rgba(148, 163, 184, 0.3);
+      }
+      .g-stale {
+        margin-top: 4px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .g-stale[hidden] {
+        display: none;
+      }
+      .alarm-banner[data-s="offline"] {
+        color: var(--muted);
+        background: rgba(100, 116, 139, 0.14);
+        border-color: rgba(148, 163, 184, 0.28);
+      }
+      @keyframes abPulse {
+        0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+        70% { box-shadow: 0 0 0 9px rgba(239, 68, 68, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+      }
+      .param.an-alarm {
+        --bc: var(--bad);
+        --bc2: var(--bad);
+        border-color: var(--bad);
+        box-shadow:
+          0 0 0 2px var(--bad),
+          0 0 40px -10px rgba(239, 68, 68, 0.7);
+      }
+      .an-badge {
+        display: none;
+        align-items: center;
+        height: 22px;
+        padding: 0 8px;
+        margin-left: auto;
+        border-radius: 999px;
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: #fff;
+        background: var(--bad);
+      }
+      .param.an-alarm .an-badge {
+        display: inline-flex;
+      }
+      .alarm-log-card {
+        margin-bottom: 20px;
+      }
+      .alarm-log-card .log li {
+        grid-template-columns: 72px 1fr;
+      }
+      .alarm-log-card .log li::before {
+        display: none;
+      }
+      .alarm-log-card .log span {
+        color: #fca5a5;
+      }
+      .alarm-log-card .al-empty {
+        padding: 9px 8px;
+        font-size: 13px;
+        color: var(--dim);
+      }
     </style>
   </head>
   <body>
@@ -2749,6 +2921,12 @@
     <canvas id="fx" aria-hidden="true"></canvas>
     <div class="cursor-glow" aria-hidden="true"></div>
     <div class="shell">
+      <!-- ================= ANALYSIS ALARM BANNER ================= -->
+      <div class="alarm-banner" id="alarmBanner" data-s="offline" role="status" aria-live="polite">
+        <span class="ab-dot" aria-hidden="true"></span>
+        <span id="alarmBannerTxt">Analysis offline</span>
+      </div>
+
       <!-- ================= HEADER ================= -->
       <header class="top rise">
         <div class="meta">
@@ -2763,6 +2941,7 @@
             ><span class="k">Updated</span><b id="clock">--:--:--</b></span
           >
           <button
+            style="display: none"
             class="chip btn"
             id="liveBtn"
             aria-pressed="true"
@@ -2780,6 +2959,14 @@
         id="params"
         aria-label="Process parameters"
       ></section>
+
+      <!-- ================= ANALYSIS ALARM LOG ================= -->
+      <section class="card alarm-log-card" aria-label="Alarm log">
+        <div class="log-h">Alarm log</div>
+        <ul class="log" id="alarmLog" aria-live="polite">
+          <li class="al-empty">No alarms yet</li>
+        </ul>
+      </section>
 
       <!-- ================= LOWER ROW ================= -->
       <section class="lower">
@@ -3193,6 +3380,8 @@
    current : the live sensor reading (replace with backend data)
    target  : the setpoint
    tol     : ± band considered "stable"
+   min/max : DISPLAY range (gauge scale for the current reading)
+   tmin/tmax: TARGET range (what the user may set; clamped before /api/setpoint)
    alarm   : [low, high] outside which the status turns red
    ===================================================================== */
       const CONFIG = {
@@ -3207,10 +3396,13 @@
             dp: 1,
             current: 36.6,
             target: 37.0,
-            min: 20,
-            max: 45,
+            min: 0,
+            max: 50,
+            tmin: 20,
+            tmax: 38,
             step: 0.1,
             tol: 0.3,
+            rampS: 600, // "Ramping" allowed for 10 min after a target change
             alarm: [30, 40],
             noise: 0.03,
             gain: 0.05,
@@ -3223,10 +3415,13 @@
             dp: 2,
             current: 7.08,
             target: 7.2,
-            min: 5,
-            max: 9,
+            min: 0,
+            max: 14,
+            tmin: 3.0,
+            tmax: 7.0,
             step: 0.01,
-            tol: 0.05,
+            tol: 0.2,
+            rampS: 300, // 5 min
             alarm: [6.6, 7.8],
             noise: 0.004,
             gain: 0.06,
@@ -3240,9 +3435,12 @@
             current: 236,
             target: 250,
             min: 0,
-            max: 1000,
+            max: 1500,
+            tmin: 0,
+            tmax: 1000,
             step: 5,
             tol: 8,
+            rampS: 30, // 30 s
             alarm: [60, 500],
             noise: 1.2,
             gain: 0.18,
@@ -3259,10 +3457,13 @@
       const FG = "#E2E8F0";
       const KEYS = Object.keys(P);
       const state = {};
+      // no-data state (from /api/mqtt, polled every second)
+      let noData = false;
+      let lastSeenAge = null; // seconds since last sensor message, or null
       const listeners = [];
       let simOn = CONFIG.simulate;
       let trendKey = "temp";
-      const t0 = Date.now() - (2 * 86400 + 3 * 3600 + 41 * 60) * 1000; // fake "run started" time
+      const t0 = Date.now(); // run time = time since the dashboard was opened
 
       KEYS.forEach((k) => {
         const p = P[k];
@@ -3283,6 +3484,8 @@
           current: p.current,
           target: p.target,
           pending: p.target,
+          targetAt: 0, // ms timestamp of the last target change made on this page
+          tl: [], // [{t, v}] timed readings, used for the 5 s "moving closer" check
           hist,
           min24: Math.min(...hist),
           max24: Math.max(...hist),
@@ -3353,20 +3556,35 @@
           [x2, y2] = pt(a2, r);
         return `M${x1.toFixed(2)} ${y1.toFixed(2)} A${r} ${r} 0 ${a2 - a1 > 180 ? 1 : 0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
       }
+      // Ramping = target changed recently (within p.rampS) AND the value got
+      // closer to the target over the last 5 s
+      function isRamping(k) {
+        const s = state[k], p = P[k], t = Date.now();
+        if (!s.targetAt || t - s.targetAt > p.rampS * 1000) return false;
+        const tl = s.tl;
+        if (tl.length < 2) return false;
+        let ref = tl[0]; // newest reading that is at least 5 s old (else the oldest one)
+        for (const e of tl) if (t - e.t >= 5000) ref = e;
+        if (ref === tl[tl.length - 1]) return false;
+        return Math.abs(s.current - s.target) < Math.abs(ref.v - s.target);
+      }
       function statusOf(k) {
         const s = state[k],
           p = P[k],
           d = s.current - s.target;
-        if (s.current < p.alarm[0] || s.current > p.alarm[1])
-          return { s: "alarm", txt: "Alarm" };
+        if (noData) return { s: "nodata", txt: "No data" };
         if (Math.abs(d) <= p.tol) return { s: "ok", txt: "Stable" };
-        return { s: "adjust", txt: d < 0 ? "Ramping up" : "Ramping down" };
+        if (isRamping(k))
+          return { s: "adjust", txt: d < 0 ? "Ramping up" : "Ramping down" };
+        return { s: "alarm", txt: "Off target" };
       }
       const ICON = {
         ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
         up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>',
         down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>',
         wave: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>',
+        nodata:
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>',
         alarm:
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>',
       };
@@ -3374,6 +3592,28 @@
       /* =====================================================================
    RENDER PARAMETER CARDS
    ===================================================================== */
+      // actuator outputs shown under each card's stats (values 0..1 from /api/status)
+      const ACTS = {
+        temp: [{ f: "pwm", label: "Heater power", note: "max 62 %" }],
+        ph: [
+          { f: "acid", label: "Acid pump" },
+          { f: "base", label: "Base pump" },
+        ],
+        rpm: [{ f: "pwm", label: "Motor power" }],
+      };
+      function updateActuators(data) {
+        for (const k in ACTS) {
+          for (const a of ACTS[k]) {
+            const v = data && data[k] ? data[k][a.f] : undefined;
+            const ok = typeof v === "number" && isFinite(v);
+            const pct = ok ? Math.round(v * 100) : null;
+            const txt = $(`#${k}-${a.f}-pct`),
+              bar = $(`#${k}-${a.f}-bar`);
+            if (txt) txt.textContent = ok ? `${pct} %` : "--";
+            if (bar) bar.style.width = ok ? `${clamp(pct, 0, 100)}%` : "0%";
+          }
+        }
+      }
       function cardHTML(k, i) {
         const p = P[k];
         const ticks = Array.from({ length: 28 }, (_, j) => {
@@ -3412,6 +3652,8 @@
         <div class="g-label">Current</div>
         <div class="g-val"><span id="${k}-val">--</span><span class="g-unit">${p.unit}</span></div>
         <div class="g-dev" id="${k}-dev"></div>
+        <div class="g-oor" id="${k}-oor" role="status" hidden>⚠ Out of sensor range</div>
+        <div class="g-stale" id="${k}-stale" hidden></div>
       </div>
     </div>
     <div class="g-scale"><span>${p.min}</span><span>${p.max}</span></div>
@@ -3422,13 +3664,20 @@
       <div class="stat"><span>Max</span><b id="${k}-max">--</b></div>
     </div>
 
+    <div class="acts">${(ACTS[k] || []).map((a) => `
+      <div class="act">
+        <div class="act-h"><span>${a.label}${a.note ? `<small>${a.note}</small>` : ""}</span><b id="${k}-${a.f}-pct">--</b></div>
+        <div class="act-bar"><i id="${k}-${a.f}-bar"></i></div>
+      </div>`).join("")}
+    </div>
+
     <div class="spark-w"><svg class="spark" id="${k}-spark" viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true"></svg><i class="spark-dot" aria-hidden="true"></i></div>
 
     <div class="control">
       <div class="control-h"><label for="${k}-in">Set target</label><small>step ${p.step}${unit(k)} · ±${p.tol} tol</small></div>
       <div class="stepper">
         <button class="step" data-act="dec" aria-label="Decrease ${p.label} target"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
-        <div class="num"><input id="${k}-in" type="number" inputmode="decimal" min="${p.min}" max="${p.max}" step="${p.step}" aria-describedby="${k}-err"><em>${p.unit}</em></div>
+        <div class="num"><input id="${k}-in" type="number" inputmode="decimal" min="${p.tmin}" max="${p.tmax}" step="${p.step}" aria-describedby="${k}-err"><em>${p.unit}</em></div>
         <button class="step" data-act="inc" aria-label="Increase ${p.label} target"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
       </div>
       <div class="ctl-info" aria-live="off">
@@ -3442,9 +3691,9 @@
         <i class="rg-band" aria-hidden="true" title="Tolerance band"></i>
         <i class="rg-now" aria-hidden="true"><em>now</em></i>
         <output class="rg-bub" id="${k}-bub" aria-hidden="true">--</output>
-        <input type="range" id="${k}-rg" min="${p.min}" max="${p.max}" step="${p.step}" aria-label="${p.label} target slider">
+        <input type="range" id="${k}-rg" min="${p.tmin}" max="${p.tmax}" step="${p.step}" aria-label="${p.label} target slider">
       </div>
-      <div class="range-l"><span>${p.min}</span><span>${+((p.min + p.max) / 2).toFixed(p.dp)}</span><span>${p.max}</span></div>
+      <div class="range-l"><span>${p.tmin}</span><span>${+((p.tmin + p.tmax) / 2).toFixed(p.dp)}</span><span>${p.tmax}</span></div>
       <div class="err" id="${k}-err"></div>
       <div class="actions">
         <button class="btn-s" data-act="reset" disabled>Reset</button>
@@ -3467,6 +3716,8 @@
         $(`#${k}-fill`).style.strokeDasharray = dash;
         $(`#${k}-fillm`).style.strokeDasharray = dash;
         $(`#${k}-head`).style.transform = `rotate(${ang(k, s.current)}deg)`;
+        // reading outside the display scale: needle/arc stay pinned (ang clamps), show warning
+        $(`#${k}-oor`).hidden = s.current >= p.min && s.current <= p.max;
         const frac = (ang(k, s.current) - G.a0) / G.sweep;
         $(`#${k}-ticks`)
           .querySelectorAll("line")
@@ -3492,13 +3743,19 @@
           el = $(`#${k}-status`);
         el.dataset.s = st.s;
         el.closest(".param").dataset.state = st.s;
+        const stale = $(`#${k}-stale`);
+        stale.hidden = !noData;
+        stale.textContent =
+          lastSeenAge === null ? "no data received yet" : `last seen ${Math.round(lastSeenAge)}s ago`;
         // gauge arc gradient follows the alarm colour too
         document
           .querySelectorAll(`#x-${k} stop`)
           .forEach((stop) => stop.setAttribute("stop-color", colOf(k)));
         setHTML(
           el,
-          (st.s === "ok"
+          (st.s === "nodata"
+            ? ICON.nodata
+            : st.s === "ok"
             ? ICON.ok
             : st.s === "alarm"
               ? ICON.alarm
@@ -3540,7 +3797,7 @@
         const s = state[k], p = P[k], u = unit(k);
         const rw = document.getElementById(`${k}-rw`);
         if (!rw) return;
-        const f = (v) => clamp((v - p.min) / (p.max - p.min), 0, 1).toFixed(4);
+        const f = (v) => clamp((v - p.tmin) / (p.tmax - p.tmin), 0, 1).toFixed(4);
         rw.style.setProperty("--pf", f(s.pending));
         rw.style.setProperty("--nf", f(s.current));
         rw.style.setProperty("--b0", f(s.pending - p.tol));
@@ -3563,7 +3820,7 @@
         rg.value = s.pending;
         rg.style.setProperty(
           "--p",
-          ((s.pending - p.min) / (p.max - p.min)) * 100 + "%",
+          ((s.pending - p.tmin) / (p.tmax - p.tmin)) * 100 + "%",
         );
         const dirty = s.pending !== s.target;
         const card = document.querySelector(`.param[data-key="${k}"]`);
@@ -3821,7 +4078,7 @@
           rg = $(`#${k}-rg`),
           err = $(`#${k}-err`);
         const setPending = (v) => {
-          s.pending = roundStep(k, clamp(v, p.min, p.max));
+          s.pending = roundStep(k, clamp(v, p.tmin, p.tmax));
           err.textContent = "";
           inp.removeAttribute("aria-invalid");
           syncInputs(k);
@@ -3835,8 +4092,8 @@
         rg.oninput = () => setPending(+rg.value);
         inp.oninput = () => {
           const v = parseFloat(inp.value);
-          if (isNaN(v) || v < p.min || v > p.max) {
-            err.textContent = `Enter a value between ${p.min} and ${p.max}${unit(k)}`;
+          if (isNaN(v) || v < p.tmin || v > p.tmax) {
+            err.textContent = `Enter a value between ${p.tmin} and ${p.tmax}${unit(k)}`;
             inp.setAttribute("aria-invalid", "true");
             return;
           }
@@ -3856,6 +4113,7 @@
         card.querySelector('[data-act="apply"]').onclick = () => {
           const old = s.target;
           s.target = s.pending;
+          s.targetAt = Date.now(); // starts the "Ramping" window
           syncInputs(k);
           updateCard(k);
           updateVessel();
@@ -3888,7 +4146,17 @@
    ===================================================================== */
       function pushReading(k, v) {
         const s = state[k];
+        if (!s.real) {
+          // first real reading: throw away the made-up start-up history and min/max
+          s.real = true;
+          s.hist = Array(CONFIG.historyLen).fill(v);
+          s.min24 = v;
+          s.max24 = v;
+        }
         s.current = v;
+        const t = Date.now();
+        s.tl.push({ t, v });
+        while (s.tl.length && t - s.tl[0].t > 10000) s.tl.shift(); // keep last 10 s
         s.hist.push(v);
         if (s.hist.length > CONFIG.historyLen) s.hist.shift();
         s.min24 = Math.min(s.min24, v);
@@ -3936,9 +4204,11 @@
             const readings = {}; // empty object to fill
             for (const key in data) {
               // key = "temp", then "ph", then "rpm"
-              readings[key] = data[key].current; // keep only the current value
+              if (data[key].current !== null && data[key].current !== undefined)
+                readings[key] = data[key].current; // keep only the current value
             }
             Bioreactor.setReadings(readings); // update the gauges and chart
+            updateActuators(data); // heater / motor / pump power bars
           })
           .catch((err) => console.log("Server not reachable:", err));
       }
@@ -3997,23 +4267,114 @@
           .then((r) => r.json())
           .then((m) => {
             const age = m.seconds_since_message;
+            setNoData(!m.connected || age === null || age === undefined || age > 5, age);
             if (!m.connected) show("down", "Disconnected", `Not connected to ${m.broker}`);
             else if (age === null || age > 10)
               show("idle", "Connected · no data",
                 `Connected to ${m.broker}, but ${age === null ? "no sensor data received yet" : `no sensor data for ${Math.round(age)} s`}`);
             else show("ok", "Connected", `Connected to ${m.broker} · last data ${age.toFixed(1)} s ago`);
           })
-          .catch(() => show("down", "Server offline", "The dashboard server is not reachable"));
+          .catch(() => {
+            show("down", "Server offline", "The dashboard server is not reachable");
+            setNoData(true, lastSeenAge === null ? null : lastSeenAge + 1);
+          });
+      }
+      // switch the whole page in/out of the "No data from bioreactor" state
+      function setNoData(on, age) {
+        lastSeenAge = typeof age === "number" ? age : null;
+        const was = noData;
+        noData = on;
+        if (on) {
+          $("#alarmBanner").dataset.s = "nodata";
+          $("#alarmBannerTxt").textContent = "No data from bioreactor";
+        } else if (was) {
+          $("#alarmBanner").dataset.s = "offline";
+          $("#alarmBannerTxt").textContent = "Analysis offline";
+          loadAlarm(); // restore the real alarm banner right away
+        }
+        KEYS.forEach(updateCard);
       }
       loadMqtt();
-      setInterval(loadMqtt, 2000);
+      setInterval(loadMqtt, 1000);
 
       loadTargets(); // only once — no setInterval here
       loadStatus(); // run once right away
       setInterval(loadStatus, 1000); // then every 1 second
 
+      // 4) Analysis alarms from /api/alarm — banner, card badges, alarm log
+      const ALARM_KEYS = ["temp", "ph", "rpm"];
+      const alarmPrev = { temp: false, ph: false, rpm: false }; // last known state, to log only on start
+
+      // add a small "ALARM" badge to each parameter card header (cards are rendered once above)
+      ALARM_KEYS.forEach((k) => {
+        const head = document.querySelector(`.param[data-key="${k}"] .card-h`);
+        if (!head) return;
+        const badge = document.createElement("span");
+        badge.className = "an-badge";
+        badge.textContent = "ALARM";
+        head.insertBefore(badge, head.querySelector(".status"));
+      });
+
+      function showAlarmBanner(s, text) {
+        if (noData) return; // "No data from bioreactor" has priority
+        $("#alarmBanner").dataset.s = s;
+        $("#alarmBannerTxt").textContent = text;
+      }
+
+      function setCardAlarms(flags) {
+        ALARM_KEYS.forEach((k) => {
+          const card = document.querySelector(`.param[data-key="${k}"]`);
+          if (card) card.classList.toggle("an-alarm", !!flags[k]);
+        });
+      }
+
+      function addAlarmLog(message) {
+        const list = $("#alarmLog");
+        const empty = list.querySelector(".al-empty");
+        if (empty) empty.remove();
+        const li = document.createElement("li");
+        const time = document.createElement("time");
+        time.textContent = new Date().toLocaleTimeString("en-GB", { hour12: false }); // HH:MM:SS
+        const span = document.createElement("span");
+        span.textContent = message || "Alarm";
+        li.append(time, span);
+        list.prepend(li); // newest at the top
+        while (list.children.length > 10) list.lastChild.remove(); // keep last 10
+      }
+
+      function alarmOffline() {
+        showAlarmBanner("offline", "Analysis offline");
+        setCardAlarms({}); // no card alarms while offline
+      }
+
+      function loadAlarm() {
+        fetch("/api/alarm")
+          .then((r) => {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.json();
+          })
+          .then((a) => {
+            const age = a.seconds_since_alarm;
+            if (age === null || age === undefined || age > 5) return alarmOffline();
+
+            const flags = { temp: !!a.temp, ph: !!a.ph, rpm: !!a.rpm };
+            const any = ALARM_KEYS.some((k) => flags[k]);
+            const started = ALARM_KEYS.some((k) => flags[k] && !alarmPrev[k]);
+            if (started) addAlarmLog(a.message);
+            ALARM_KEYS.forEach((k) => (alarmPrev[k] = flags[k]));
+
+            setCardAlarms(flags);
+            if (any) showAlarmBanner("alarm", `ALARM: ${a.message || ""}`.trim());
+            else showAlarmBanner("ok", "All OK");
+          })
+          .catch(alarmOffline); // fetch failed → treat as offline, rest of page keeps running
+      }
+      loadAlarm();
+      setInterval(loadAlarm, 1000);
+
       // 2) When the user clicks "Apply", send the new target to the server
       Bioreactor.onSetpointChange((key, value) => {
+        value = clamp(value, P[key].tmin, P[key].tmax); // never send a target outside its allowed range
         fetch("/api/setpoint", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -4051,9 +4412,7 @@
       }
       renderAll();
       runtime();
-      log("Run resumed · all loops in AUTO");
-      log("pH controller: CO₂ / base dosing enabled", "ph");
-      log("Temperature jacket loop engaged", "temp");
+      log("Dashboard opened");
       setInterval(tick, CONFIG.tickMs);
 
       /* =====================================================================
